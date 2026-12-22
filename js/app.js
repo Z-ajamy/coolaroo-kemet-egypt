@@ -1,12 +1,12 @@
 // ============================================================
-// COOLAROO KEMET EGYPT — Bilingual EN/AR, Swatch Chart, Gallery & WhatsApp Inquiry
-// (NO Pricing Returned — Name, Location, Area, Selected Color Only)
+// COOLAROO KEMET EGYPT — Bilingual EN/AR (Default EN),
+// Swatch Chart, Gallery & Optional WhatsApp Contact Form (No Pricing)
 // ============================================================
 
 (function () {
   const DATA = window.KEMET_DATA;
-  const STATE_KEY = 'coolaroo_kemet_state_v3';
-  const LANG_KEY = 'coolaroo_kemet_lang_v3';
+  const STATE_KEY = 'coolaroo_kemet_state_v5';
+  const LANG_KEY = 'coolaroo_kemet_lang_v4';
 
   function formatNumber(n) {
     if (!isFinite(n)) return '0';
@@ -14,6 +14,7 @@
     return rounded.toLocaleString('en-US', { maximumFractionDigits: 2 });
   }
 
+  // English is the explicit default
   function getLang() {
     try {
       const saved = localStorage.getItem(LANG_KEY);
@@ -31,7 +32,7 @@
   }
 
   function loadState() {
-    let saved = { colorId: 'coolaroo-blue', area: 50 };
+    let saved = { colorId: 'coolaroo-blue', area: '', supplyType: 'cut' };
     try {
       const raw = localStorage.getItem(STATE_KEY);
       if (raw) {
@@ -45,6 +46,7 @@
     const qArea = params.get('area');
     if (qColor && DATA.colors.some((c) => c.id === qColor)) saved.colorId = qColor;
     if (qArea && parseFloat(qArea) > 0) saved.area = parseFloat(qArea);
+    if (saved.supplyType !== 'rolls' && saved.supplyType !== 'cut') saved.supplyType = 'cut';
     return saved;
   }
 
@@ -84,17 +86,19 @@
     initColorsCatalog(lang);
     populateColorSelects(lang, state.colorId);
     updateAllColorDisplays(state.colorId, lang);
-    updateHeroSlideCaption(lang);
+    updateSupplyTypeDisplays(state.supplyType, lang);
     updateAllSummaries(lang);
   }
 
   function initNavigation() {
     const header = document.querySelector('.site-header');
-    if (header) {
-      const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 12);
-      window.addEventListener('scroll', onScroll, { passive: true });
-      onScroll();
-    }
+    const hasHero = !!document.querySelector('.hero-architectural');
+    const syncChromeOnScroll = () => {
+      if (header) header.classList.toggle('scrolled', window.scrollY > 18);
+      document.body.classList.toggle('hero-top', hasHero && window.scrollY <= 180);
+    };
+    window.addEventListener('scroll', syncChromeOnScroll, { passive: true });
+    syncChromeOnScroll();
 
     const openBtn = document.getElementById('mobileMenuOpen');
     const drawer = document.getElementById('mobileDrawer');
@@ -105,6 +109,9 @@
       drawer.addEventListener('click', (e) => {
         if (e.target === drawer) drawer.classList.remove('open');
       });
+      drawer.querySelectorAll('.nav-link').forEach((link) => {
+        link.addEventListener('click', () => drawer.classList.remove('open'));
+      });
     }
 
     document.querySelectorAll('[data-lang-toggle]').forEach((btn) => {
@@ -114,31 +121,24 @@
     });
   }
 
-  let activeHeroSlideId = 'conical';
-  function updateHeroSlideCaption(lang) {
-    const item = DATA.heroGallery.find((g) => g.id === activeHeroSlideId) || DATA.heroGallery[0];
-    const mainTitle = document.getElementById('heroMainFabricTitle');
-    const mainSub = document.getElementById('heroMainFabricSub');
-    if (mainTitle) mainTitle.textContent = lang === 'ar' ? item.titleAr : item.titleEn;
-    if (mainSub) mainSub.textContent = lang === 'ar' ? item.subAr : item.subEn;
-  }
-
   function initHeroGallery() {
     const mainImg = document.getElementById('heroMainFabricImg');
-    const thumbs = document.querySelectorAll('[data-hero-slide]');
-    if (!mainImg || !thumbs.length) return;
+    const sceneBtns = document.querySelectorAll('[data-hero-slide]');
+    if (!mainImg || !sceneBtns.length) return;
 
-    thumbs.forEach((btn) => {
+    sceneBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const slideId = btn.getAttribute('data-hero-slide');
         const item = DATA.heroGallery.find((g) => g.id === slideId);
         if (!item) return;
-        activeHeroSlideId = slideId;
         const lang = getLang();
-        mainImg.src = item.src;
-        mainImg.alt = lang === 'ar' ? item.titleAr : item.titleEn;
-        updateHeroSlideCaption(lang);
-        thumbs.forEach((t) => t.classList.remove('active'));
+        mainImg.style.opacity = '0.35';
+        setTimeout(() => {
+          mainImg.src = item.src;
+          mainImg.alt = lang === 'ar' ? item.titleAr : item.titleEn;
+          mainImg.style.opacity = '1';
+        }, 120);
+        sceneBtns.forEach((t) => t.classList.remove('active'));
         btn.classList.add('active');
       });
     });
@@ -194,7 +194,8 @@
     });
     document.querySelectorAll('[data-order-color-link]').forEach((link) => {
       const state = loadState();
-      link.href = 'order.html?color=' + encodeURIComponent(color.id) + '&area=' + encodeURIComponent(state.area || 50);
+      const areaQ = state.area && parseFloat(state.area) > 0 ? '&area=' + encodeURIComponent(state.area) : '';
+      link.href = 'order.html?color=' + encodeURIComponent(color.id) + areaQ;
     });
 
     document.querySelectorAll('[data-color-id]').forEach((btn) => {
@@ -205,6 +206,23 @@
 
     document.querySelectorAll('[data-calc-color-select]').forEach((sel) => {
       if (sel.value !== color.id) sel.value = color.id;
+    });
+  }
+
+  function updateSupplyTypeDisplays(supplyType, langOverride) {
+    const lang = langOverride || getLang();
+    const dict = DATA.i18n[lang] || DATA.i18n.en;
+    const type = supplyType === 'rolls' ? 'rolls' : 'cut';
+    const label = type === 'rolls' ? dict.supplyRolls : dict.supplyCut;
+
+    document.querySelectorAll('[data-supply-type]').forEach((btn) => {
+      const match = btn.getAttribute('data-supply-type') === type;
+      btn.classList.toggle('active', match);
+      btn.setAttribute('aria-pressed', match ? 'true' : 'false');
+    });
+
+    document.querySelectorAll('[data-summary-supply]').forEach((el) => {
+      el.textContent = label;
     });
   }
 
@@ -291,7 +309,7 @@
         const secondary = lang === 'ar' ? c.nameEn : c.nameAr;
         const rec = lang === 'ar' ? c.recommendedAr : c.recommendedEn;
         const uvTxt = lang === 'ar' ? `حجب UV ${c.uv}` : `UV ${c.uv}`;
-        const btnTxt = lang === 'ar' ? 'اطلب هذا اللون' : 'Request Color';
+        const btnTxt = lang === 'ar' ? 'تواصل' : 'Contact';
         return `
       <article class="color-detail-card ${c.id === state.colorId ? 'selected' : ''}"
         data-color-id="${c.id}"
@@ -302,14 +320,14 @@
           <span class="color-detail-uv">${uvTxt}</span>
         </div>
         <div class="color-detail-body">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div>
             <h4>${primary}</h4>
-            <span style="font-size:0.76rem;color:var(--steel-muted);">${secondary}</span>
+            <span style="font-size:0.72rem;color:var(--steel-muted);display:block;">${secondary}</span>
           </div>
           <small>${rec}</small>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--border-steel);">
-            <span style="font-size:0.78rem;font-weight:700;color:var(--brand-blue-dark);">HDPE 340+ GSM</span>
-            <a href="order.html?color=${encodeURIComponent(c.id)}" class="btn btn-primary btn-sm" onclick="event.stopPropagation();">${btnTxt}</a>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding-top:8px;border-top:1px solid var(--border-steel);">
+            <span style="font-size:0.72rem;font-weight:700;color:var(--brand-blue-dark);">340+ GSM</span>
+            <a href="order.html?color=${encodeURIComponent(c.id)}" class="btn btn-primary btn-sm" style="padding:6px 10px;font-size:0.74rem;" onclick="event.stopPropagation();">${btnTxt}</a>
           </div>
         </div>
       </article>`;
@@ -361,20 +379,21 @@
 
       const rawArea = parseFloat(areaInput ? areaInput.value : 0);
       const area = rawArea > 0 ? rawArea : 0;
+      const areaTxt = area > 0 ? `${formatNumber(area)} ${unit}` : dash;
 
       const sumAreaEl = shell.querySelector('[data-summary-area]');
       const sumAreaBigEl = shell.querySelector('[data-summary-area-big]');
       const sumNameEl = shell.querySelector('[data-summary-name]');
       const sumLocEl = shell.querySelector('[data-summary-location]');
 
-      if (sumAreaEl) sumAreaEl.textContent = `${formatNumber(area)} ${unit}`;
-      if (sumAreaBigEl) sumAreaBigEl.textContent = `${formatNumber(area)} ${unit}`;
+      if (sumAreaEl) sumAreaEl.textContent = areaTxt;
+      if (sumAreaBigEl) sumAreaBigEl.textContent = areaTxt;
       if (sumNameEl) sumNameEl.textContent = (nameInput && nameInput.value.trim()) || dash;
       if (sumLocEl) sumLocEl.textContent = (locInput && locInput.value.trim()) || dash;
 
       form.querySelectorAll('[data-area-preset]').forEach((chip) => {
         const v = parseFloat(chip.getAttribute('data-area-preset'));
-        chip.classList.toggle('active', Math.abs(v - area) < 0.01);
+        chip.classList.toggle('active', area > 0 && Math.abs(v - area) < 0.01);
       });
     });
   }
@@ -410,6 +429,14 @@
       });
     }
 
+    document.querySelectorAll('[data-supply-type]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const type = btn.getAttribute('data-supply-type') === 'rolls' ? 'rolls' : 'cut';
+        saveState({ supplyType: type });
+        updateSupplyTypeDisplays(type);
+      });
+    });
+
     forms.forEach((form) => {
       const state = loadState();
       const nameInput = form.querySelector('[data-field="name"]');
@@ -430,27 +457,11 @@
         });
       }
 
-      if (areaInput && state.area) areaInput.value = state.area;
-
-      function clearError(input) {
-        if (!input) return;
-        input.classList.remove('is-invalid');
-        const err = input.closest('.field-group')?.querySelector('.field-error');
-        if (err) err.classList.remove('visible');
-      }
-
-      function showError(input) {
-        if (!input) return;
-        input.classList.add('is-invalid');
-        const err = input.closest('.field-group')?.querySelector('.field-error');
-        if (err) err.classList.add('visible');
-      }
-
       if (areaInput) {
+        areaInput.value = state.area && parseFloat(state.area) > 0 ? state.area : '';
         areaInput.addEventListener('input', () => {
-          clearError(areaInput);
           const v = parseFloat(areaInput.value);
-          if (v > 0) saveState({ area: v });
+          saveState({ area: v > 0 ? v : '' });
           updateAllSummaries();
         });
       }
@@ -458,7 +469,6 @@
       [nameInput, locationInput].forEach((inp) => {
         if (inp) {
           inp.addEventListener('input', () => {
-            clearError(inp);
             updateAllSummaries();
           });
         }
@@ -469,7 +479,6 @@
           const val = parseFloat(chip.getAttribute('data-area-preset'));
           if (areaInput) {
             areaInput.value = val;
-            clearError(areaInput);
             saveState({ area: val });
             updateAllSummaries();
           }
@@ -487,7 +496,6 @@
           if (l > 0 && w > 0) {
             const val = Math.round(l * w * 100) / 100;
             areaInput.value = val;
-            clearError(areaInput);
             saveState({ area: val });
             updateAllSummaries();
           }
@@ -496,55 +504,35 @@
         dimWidth.addEventListener('input', calcDim);
       }
 
+      // All form fields are 100% optional — send whatever was filled via WhatsApp
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         const lang = getLang();
+        const dict = DATA.i18n[lang] || DATA.i18n.en;
         const nameVal = nameInput ? nameInput.value.trim() : '';
         const areaVal = areaInput ? parseFloat(areaInput.value) : 0;
         const locVal = locationInput ? locationInput.value.trim() : '';
         const notesVal = notesInput ? notesInput.value.trim() : '';
         const activeState = loadState();
         const chosenColor = getColorById(colorSelect ? colorSelect.value : activeState.colorId);
-
-        let firstInvalid = null;
-        if (nameVal.length < 2) {
-          showError(nameInput);
-          firstInvalid = firstInvalid || nameInput;
-        }
-        if (locVal.length < 2) {
-          showError(locationInput);
-          firstInvalid = firstInvalid || locationInput;
-        }
-        if (!(areaVal > 0)) {
-          showError(areaInput);
-          firstInvalid = firstInvalid || areaInput;
-        }
-
-        if (firstInvalid) {
-          firstInvalid.focus();
-          return;
-        }
+        const supplyLabel = activeState.supplyType === 'rolls' ? dict.supplyRolls : dict.supplyCut;
 
         let lines;
         if (lang === 'ar') {
-          lines = [
-            'السلام عليكم، طلب خامة HDPE من شركة coolaroo kemet egypt:',
-            '',
-            `• الاسم: ${nameVal}`,
-            `• المكان: ${locVal}`,
-            `• المساحة المطلوبة: ${formatNumber(areaVal)} م²`,
-            `• اللون المختار: ${chosenColor.nameAr} (${chosenColor.nameEn})`
-          ];
+          lines = ['السلام عليكم، تواصل مع مصنع coolaroo kemet egypt لخامة الـ HDPE:'];
+          lines.push(`• نظام التوريد: ${supplyLabel}`);
+          lines.push(`• اللون المختار: ${chosenColor.nameAr} (${chosenColor.nameEn})`);
+          if (nameVal) lines.push(`• الاسم: ${nameVal}`);
+          if (locVal) lines.push(`• الموقع: ${locVal}`);
+          if (areaVal > 0) lines.push(`• المساحة المطلوبة: ${formatNumber(areaVal)} م²`);
           if (notesVal) lines.push(`• ملاحظات: ${notesVal}`);
         } else {
-          lines = [
-            'Hello coolaroo kemet egypt, I would like to request HDPE Shade Fabric:',
-            '',
-            `• Name: ${nameVal}`,
-            `• Location: ${locVal}`,
-            `• Area: ${formatNumber(areaVal)} m²`,
-            `• Selected Color: ${chosenColor.nameEn} (${chosenColor.nameAr})`
-          ];
+          lines = ['Hello coolaroo kemet egypt, I would like to connect regarding HDPE Shade Cloth:'];
+          lines.push(`• Supply Format: ${supplyLabel}`);
+          lines.push(`• Selected Color: ${chosenColor.nameEn} (${chosenColor.nameAr})`);
+          if (nameVal) lines.push(`• Name: ${nameVal}`);
+          if (locVal) lines.push(`• Location: ${locVal}`);
+          if (areaVal > 0) lines.push(`• Area: ${formatNumber(areaVal)} m²`);
           if (notesVal) lines.push(`• Notes: ${notesVal}`);
         }
 
