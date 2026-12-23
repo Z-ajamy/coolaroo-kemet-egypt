@@ -96,6 +96,23 @@ textarea {
   text-align: inherit;
 }
 
+td.num-latin,
+th.num-latin {
+  display: table-cell;
+}
+
+html[dir="rtl"] td.num-latin,
+html[dir="rtl"] th.num-latin {
+  text-align: right;
+}
+
+.bidi-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline;
+  font-family: var(--font-en);
+}
+
 .container {
   width: 100%;
   max-width: var(--container);
@@ -162,68 +179,29 @@ html[dir="rtl"] .header-pill {
   border-color: rgba(10, 34, 61, 0.12);
 }
 
-/* Coolaroo Blue Brand Lockup */
+/* Coolaroo Kemet Official Brand Logo */
 .brand-lockup {
   display: flex;
   align-items: center;
-  gap: 10px;
   flex-shrink: 0;
 }
 
-.brand-mark-svg {
-  width: 38px;
-  height: 38px;
-  flex-shrink: 0;
-  transition: transform 0.25s ease;
+.brand-official-logo {
+  height: 46px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.22s ease;
 }
 
-.brand-lockup:hover .brand-mark-svg {
-  transform: scale(1.05);
+@media (max-width: 640px) {
+  .brand-official-logo {
+    height: 36px;
+  }
 }
 
-.brand-wordmark {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.02;
-}
-
-.brand-blue-text {
-  font-family: var(--font-en);
-  font-size: 1.44rem;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  color: var(--brand-blue);
-  text-transform: lowercase;
-}
-
-.brand-kemet-sub {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 2px;
-}
-
-.brand-sub-bar {
-  width: 14px;
-  height: 2.5px;
-  background: var(--brand-cyan);
-  border-radius: 2px;
-  display: inline-block;
-}
-
-.brand-kemet-name {
-  font-family: var(--font-en);
-  font-size: 0.65rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  color: var(--steel-navy);
-  text-transform: uppercase;
-}
-
-html[lang="ar"] .brand-kemet-name {
-  font-family: var(--font-ar);
-  letter-spacing: 0;
-  font-size: 0.72rem;
+.brand-lockup:hover .brand-official-logo {
+  transform: scale(1.03);
 }
 
 .main-nav {
@@ -1158,13 +1136,17 @@ html[lang="ar"] .eyebrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: fit-content;
+  min-width: 42px;
+  padding: 5px 11px;
+  height: auto;
   border-radius: 8px;
   background: var(--brand-blue-soft);
   color: var(--brand-blue);
   font-weight: 800;
-  font-size: 0.92rem;
+  font-size: 0.84rem;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
   margin-bottom: 2px;
 }
 
@@ -1189,9 +1171,10 @@ html[lang="ar"] .eyebrow {
     gap: 4px;
   }
   .advantage-badge {
-    width: 30px;
-    height: 30px;
-    font-size: 0.8rem;
+    width: fit-content;
+    padding: 4px 9px;
+    height: auto;
+    font-size: 0.74rem;
   }
   .advantage-card h3 {
     font-size: 0.86rem;
@@ -1458,7 +1441,8 @@ html[lang="ar"] .mosaic-kicker {
   border: 1px solid var(--border-steel);
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: 24px;
   padding: 20px;
   color: #FFFFFF;
   background-color: var(--active-fabric, #005EB8);
@@ -1467,7 +1451,8 @@ html[lang="ar"] .mosaic-kicker {
 
 @media (max-width: 640px) {
   .hdpe-canvas-frame {
-    min-height: 295px;
+    min-height: 310px;
+    gap: 18px;
     padding: 14px;
   }
 }
@@ -1477,42 +1462,19 @@ html[lang="ar"] .mosaic-kicker {
   inset: 0;
   pointer-events: none;
   background-image:
-    radial-gradient(circle at 50% 50%, rgba(10, 14, 20, 0.38) 1.3px, transparent 1.7px),
-    repeating-linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.14) 0px,
-      rgba(255, 255, 255, 0.14) 2px,
-      rgba(0, 0, 0, 0.12) 2px,
-      rgba(0, 0, 0, 0.12) 4px,
-      transparent 4px,
-      transparent 8px
-    ),
-    repeating-linear-gradient(
-      148deg,
-      rgba(255, 255, 255, 0.11) 0px,
-      rgba(255, 255, 255, 0.11) 3px,
-      rgba(0, 0, 0, 0.08) 3px,
-      rgba(0, 0, 0, 0.08) 6px
-    ),
+    radial-gradient(circle at 50% 50%, rgba(10, 14, 20, 0.22) 1px, transparent 1.4px),
     linear-gradient(
       125deg,
       rgba(255, 255, 255, 0.22) 0%,
-      rgba(255, 255, 255, 0.02) 38%,
-      rgba(0, 0, 0, 0.18) 72%,
+      rgba(255, 255, 255, 0.02) 42%,
+      rgba(0, 0, 0, 0.16) 80%,
       rgba(255, 255, 255, 0.08) 100%
     );
-  background-size: 7px 7px, 8px 8px, 14px 14px, 100% 100%;
-  transition: transform 0.3s ease;
-}
-
-.hdpe-canvas-frame.zoomed .hdpe-weave-overlay {
-  transform: scale(1.65);
+  background-size: 7px 7px, 100% 100%;
 }
 
 .hdpe-canvas-badges {
-  position: absolute;
-  top: 16px;
-  inset-inline: 16px;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1572,8 +1534,7 @@ html[lang="ar"] .mosaic-kicker {
 
 @media (max-width: 640px) {
   .hdpe-canvas-badges {
-    top: 12px;
-    inset-inline: 12px;
+    gap: 6px;
   }
   .glass-pill {
     font-size: 0.72rem;
@@ -1611,7 +1572,7 @@ html[lang="ar"] .mosaic-kicker {
 
 .swatch-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
   gap: 8px;
 }
 
@@ -2574,4 +2535,420 @@ html[lang="ar"] .mosaic-kicker {
   flex-wrap: wrap;
   font-size: 0.82rem;
   color: #93A9C1;
+}
+
+/* ============================================================
+   OFFICIAL 22-COLOR SKUS, FADE WARNING & DATASHEET SECTIONS
+   ============================================================ */
+.swatch-sku-tag {
+  font-family: var(--font-en);
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: var(--steel-muted);
+  letter-spacing: 0.02em;
+}
+
+.color-sku-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.sku-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-family: var(--font-en);
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: var(--canvas-bg);
+  color: var(--steel-navy);
+  border: 1px solid var(--border-steel);
+}
+
+.sku-badge.sku-fr {
+  background: #FFF2ED;
+  color: #9E3410;
+  border-color: #F4C7B8;
+}
+
+.fade-star-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #FDE68A;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.fade-notice-box {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  border-inline-start: 4px solid #D97706;
+  color: #78350F;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* Home 15-Yr Warranty Summary Band */
+.warranty-home-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+
+@media (max-width: 960px) {
+  .warranty-home-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .warranty-home-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+}
+
+.warranty-stat-tile {
+  background: var(--surface);
+  border: 1px solid var(--border-steel);
+  border-top: 4px solid var(--brand-blue);
+  border-radius: var(--radius-md);
+  padding: 18px 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.warranty-stat-tile strong {
+  display: block;
+  font-size: 1.38rem;
+  font-weight: 900;
+  color: var(--brand-blue-dark);
+  margin-bottom: 4px;
+}
+
+.warranty-stat-tile span {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--steel-muted);
+  line-height: 1.4;
+}
+
+/* Datasheet Sticky Sub-Nav & Tabs */
+.ds-anchor-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.ds-anchor-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #FFFFFF;
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: background-color 0.18s ease;
+}
+
+.ds-anchor-link:hover {
+  background: var(--brand-cyan);
+  border-color: var(--brand-cyan);
+}
+
+.ds-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.ds-tab-btn {
+  padding: 9px 16px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-steel);
+  background: var(--surface);
+  color: var(--steel-navy);
+  font-weight: 800;
+  font-size: 0.84rem;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.ds-tab-btn.active,
+.ds-tab-btn:hover {
+  background: var(--brand-blue);
+  border-color: var(--brand-blue);
+  color: #FFFFFF;
+}
+
+.ds-panel {
+  display: none;
+}
+
+.ds-panel.active {
+  display: block;
+}
+
+.biaxial-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+@media (max-width: 780px) {
+  .biaxial-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ds-info-card {
+  background: var(--surface);
+  border: 1px solid var(--border-steel);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.ds-info-card h3 {
+  margin: 0 0 10px;
+  font-size: 1.06rem;
+  color: var(--steel-navy);
+  font-weight: 800;
+}
+
+.ds-info-card ul {
+  margin: 0;
+  padding-inline-start: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--steel-slate);
+  font-size: 0.9rem;
+}
+
+.msds-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 900px) {
+  .msds-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.msds-metric-box {
+  background: var(--surface);
+  border: 1px solid var(--border-steel);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+}
+
+.msds-metric-box small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--steel-muted);
+  margin-bottom: 4px;
+}
+
+.msds-metric-box strong {
+  display: block;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--steel-navy);
+}
+
+/* Warranty & Exclusions */
+.warranty-hero-box {
+  background: linear-gradient(135deg, var(--steel-navy-deep) 0%, #0E3B70 100%);
+  color: #FFFFFF;
+  border-radius: var(--radius-lg);
+  padding: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  border-bottom: 4px solid var(--brand-cyan);
+}
+
+.warranty-year-badge {
+  min-width: 118px;
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  background: rgba(91, 192, 255, 0.16);
+  border: 2px solid #5BC0FF;
+  text-align: center;
+}
+
+.warranty-year-badge strong {
+  display: block;
+  font-size: 2rem;
+  line-height: 1;
+  font-weight: 900;
+  color: #6CC7FF;
+}
+
+.warranty-year-badge span {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+.pool-rule-banner {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: #E8F4FD;
+  border: 1px solid #B6DCF8;
+  border-inline-start: 4px solid var(--brand-blue);
+  font-size: 0.86rem;
+  color: var(--steel-navy);
+  font-weight: 700;
+}
+
+.cbd-ref-card {
+  background: var(--surface);
+  border: 2px solid var(--brand-blue);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  margin-top: 20px;
+  box-shadow: var(--shadow-md);
+}
+
+.cbd-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+@media (max-width: 780px) {
+  .cbd-meta-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cbd-meta-item {
+  background: var(--canvas-bg);
+  border: 1px solid var(--border-steel);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.cbd-meta-item small {
+  display: block;
+  font-size: 0.73rem;
+  color: var(--steel-muted);
+  font-weight: 700;
+}
+
+.cbd-meta-item strong {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--steel-navy);
+  margin-top: 2px;
+}
+
+/* SunBond Sewing Thread Showcase */
+.sunbond-top-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 860px) {
+  .sunbond-top-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sunbond-colors-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+@media (max-width: 520px) {
+  .sunbond-colors-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.sunbond-spool-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--canvas-bg);
+  border: 1px solid var(--border-steel);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.sunbond-spool-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  flex-shrink: 0;
+}
+
+.uv-bar-row {
+  margin-top: 10px;
+}
+
+.uv-bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 800;
+  margin-bottom: 5px;
+}
+
+.uv-bar-track {
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--canvas-alt);
+  overflow: hidden;
+}
+
+.uv-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--brand-blue), var(--brand-cyan));
+}
+
+.uv-bar-fill.muted {
+  background: #94A3B8;
+}
+
+html[lang="en"] [data-lang-view="ar"],
+html[lang="ar"] [data-lang-view="en"] {
+  display: none !important;
 }

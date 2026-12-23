@@ -1,11 +1,12 @@
 // ============================================================
-// COOLAROO KEMET EGYPT — Bilingual EN/AR (Default EN),
-// Swatch Chart, Gallery & Optional WhatsApp Contact Form (No Pricing)
+// COOLAROO® — SHADOW FABRIC BY KEMET
+// Bilingual EN/AR (Default EN), 22 Colors & SKUs, Std/FR Grade,
+// Datasheet Tabs, SunBond® Swatches & WhatsApp Inquiry
 // ============================================================
 
 (function () {
   const DATA = window.KEMET_DATA;
-  const STATE_KEY = 'coolaroo_kemet_state_v5';
+  const STATE_KEY = 'coolaroo_kemet_state_v7';
   const LANG_KEY = 'coolaroo_kemet_lang_v4';
 
   function formatNumber(n) {
@@ -14,7 +15,6 @@
     return rounded.toLocaleString('en-US', { maximumFractionDigits: 2 });
   }
 
-  // English is the explicit default
   function getLang() {
     try {
       const saved = localStorage.getItem(LANG_KEY);
@@ -32,7 +32,7 @@
   }
 
   function loadState() {
-    let saved = { colorId: 'coolaroo-blue', area: '', supplyType: 'cut' };
+    let saved = { colorId: 'aquatic-blue', area: '', supplyType: 'cut', grade: 'std' };
     try {
       const raw = localStorage.getItem(STATE_KEY);
       if (raw) {
@@ -44,9 +44,13 @@
     const params = new URLSearchParams(window.location.search);
     const qColor = params.get('color');
     const qArea = params.get('area');
+    const qGrade = params.get('grade');
     if (qColor && DATA.colors.some((c) => c.id === qColor)) saved.colorId = qColor;
     if (qArea && parseFloat(qArea) > 0) saved.area = parseFloat(qArea);
+    if (qGrade === 'fr' || qGrade === 'std') saved.grade = qGrade;
+    if (!DATA.colors.some((c) => c.id === saved.colorId)) saved.colorId = DATA.colors[0].id;
     if (saved.supplyType !== 'rolls' && saved.supplyType !== 'cut') saved.supplyType = 'cut';
+    if (saved.grade !== 'fr' && saved.grade !== 'std') saved.grade = 'std';
     return saved;
   }
 
@@ -77,16 +81,14 @@
       if (dict[key] !== undefined) el.setAttribute('placeholder', dict[key]);
     });
 
-    document.querySelectorAll('[data-brand-sub]').forEach((el) => {
-      el.textContent = lang === 'ar' ? 'كولارو كيميت مصر' : 'KEMET EGYPT';
-    });
-
     const state = loadState();
     initFabricSimulator(lang);
     initColorsCatalog(lang);
+    initSunbondSwatches(lang);
     populateColorSelects(lang, state.colorId);
     updateAllColorDisplays(state.colorId, lang);
     updateSupplyTypeDisplays(state.supplyType, lang);
+    updateGradeDisplays(state.grade, lang);
     updateAllSummaries(lang);
   }
 
@@ -162,14 +164,52 @@
     });
   }
 
+  function initDatasheetTabs() {
+    document.querySelectorAll('[data-ds-tabs]').forEach((group) => {
+      const btns = group.querySelectorAll('[data-ds-tab]');
+      const container = group.closest('section') || document;
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-ds-tab');
+          btns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          container.querySelectorAll('[data-ds-panel]').forEach((panel) => {
+            panel.classList.toggle('active', panel.getAttribute('data-ds-panel') === target);
+          });
+        });
+      });
+    });
+  }
+
+  function initSunbondSwatches(langOverride) {
+    const lang = langOverride || getLang();
+    const list = DATA.sunbondColors || [];
+    document.querySelectorAll('[data-sunbond-colors]').forEach((el) => {
+      el.innerHTML = list
+        .map((s) => {
+          const name = lang === 'ar' ? s.nameAr : s.nameEn;
+          return `
+            <div class="sunbond-spool-chip">
+              <span class="sunbond-spool-dot" style="background-color:${s.hex};"></span>
+              <div>
+                <div style="color:var(--steel-navy);line-height:1.15;">${name}</div>
+                <div class="num-latin" style="font-size:0.7rem;color:var(--steel-muted);font-weight:800;">${s.code}</div>
+              </div>
+            </div>`;
+        })
+        .join('');
+    });
+  }
+
   function updateAllColorDisplays(colorId, langOverride) {
     const lang = langOverride || getLang();
     const color = getColorById(colorId);
     const primaryName = lang === 'ar' ? color.nameAr : color.nameEn;
     const secondaryName = lang === 'ar' ? color.nameEn : color.nameAr;
-    const uvLabel = lang === 'ar' ? `حجب UV ${color.uv}` : `UV Block ${color.uv}`;
-    const heatLabel = lang === 'ar' ? `خفض الحرارة ${color.heatDropAr}` : `Heat Drop ${color.heatDropEn}`;
+    const uvLabel = lang === 'ar' ? `حماية UV ${color.uv}` : `UV Block ${color.uv}`;
+    const heatLabel = lang === 'ar' ? `تبريد ${color.heatDropAr}` : `Heat Drop ${color.heatDropEn}`;
     const recLabel = lang === 'ar' ? color.recommendedAr : color.recommendedEn;
+    const skuLabel = `Std: ${color.codeStd} | FR: ${color.codeFr}`;
 
     document.querySelectorAll('[data-live-fabric-stage]').forEach((stage) => {
       stage.style.setProperty('--active-fabric', color.hex);
@@ -188,6 +228,9 @@
     });
     document.querySelectorAll('[data-active-color-rec]').forEach((el) => {
       el.textContent = recLabel;
+    });
+    document.querySelectorAll('[data-active-color-sku]').forEach((el) => {
+      el.textContent = skuLabel;
     });
     document.querySelectorAll('[data-active-color-swatch]').forEach((el) => {
       el.style.backgroundColor = color.hex;
@@ -226,6 +269,23 @@
     });
   }
 
+  function updateGradeDisplays(grade, langOverride) {
+    const lang = langOverride || getLang();
+    const dict = DATA.i18n[lang] || DATA.i18n.en;
+    const val = grade === 'fr' ? 'fr' : 'std';
+    const label = val === 'fr' ? dict.gradeFrBtn : dict.gradeStdBtn;
+
+    document.querySelectorAll('[data-fabric-grade]').forEach((btn) => {
+      const match = btn.getAttribute('data-fabric-grade') === val;
+      btn.classList.toggle('active', match);
+      btn.setAttribute('aria-pressed', match ? 'true' : 'false');
+    });
+
+    document.querySelectorAll('[data-summary-grade]').forEach((el) => {
+      el.textContent = label;
+    });
+  }
+
   function renderSwatchGrid(container, colors, lang) {
     if (!container) return;
     const state = loadState();
@@ -241,6 +301,7 @@
         <span class="swatch-check">✓</span>
         <span class="swatch-chip" style="background-color: ${c.hex};"></span>
         <span class="swatch-name">${label}</span>
+        <span class="swatch-sku-tag num-latin">${c.codeStd}</span>
       </button>`;
       })
       .join('');
@@ -258,23 +319,6 @@
     const lang = langOverride || getLang();
     document.querySelectorAll('[data-swatch-grid]').forEach((grid) => {
       renderSwatchGrid(grid, DATA.colors, lang);
-    });
-
-    const dict = DATA.i18n[lang] || DATA.i18n.en;
-    document.querySelectorAll('[data-zoom-weave]').forEach((btn) => {
-      const stage = btn.closest('[data-live-fabric-stage]');
-      btn.textContent = stage && stage.classList.contains('zoomed') ? dict.simZoomOut : dict.simZoomIn;
-      if (!btn.dataset.boundZoom) {
-        btn.dataset.boundZoom = '1';
-        btn.addEventListener('click', () => {
-          const curLang = getLang();
-          const curDict = DATA.i18n[curLang] || DATA.i18n.en;
-          const st = btn.closest('[data-live-fabric-stage]');
-          if (!st) return;
-          const zoomed = st.classList.toggle('zoomed');
-          btn.textContent = zoomed ? curDict.simZoomOut : curDict.simZoomIn;
-        });
-      }
     });
   }
 
@@ -308,8 +352,8 @@
         const primary = lang === 'ar' ? c.nameAr : c.nameEn;
         const secondary = lang === 'ar' ? c.nameEn : c.nameAr;
         const rec = lang === 'ar' ? c.recommendedAr : c.recommendedEn;
-        const uvTxt = lang === 'ar' ? `حجب UV ${c.uv}` : `UV ${c.uv}`;
-        const btnTxt = lang === 'ar' ? 'تواصل' : 'Contact';
+        const uvTxt = lang === 'ar' ? `UV ${c.uv}` : `UV ${c.uv}`;
+        const btnTxt = lang === 'ar' ? 'اطلب اللون' : 'Request';
         return `
       <article class="color-detail-card ${c.id === state.colorId ? 'selected' : ''}"
         data-color-id="${c.id}"
@@ -317,17 +361,20 @@
         role="button"
         aria-label="${primary}">
         <div class="color-detail-swatch" style="background-color: ${c.hex};">
-          <span class="color-detail-uv">${uvTxt}</span>
+          <span class="color-detail-uv num-latin">${uvTxt}</span>
         </div>
         <div class="color-detail-body">
           <div>
             <h4>${primary}</h4>
             <span style="font-size:0.72rem;color:var(--steel-muted);display:block;">${secondary}</span>
           </div>
+          <div class="color-sku-row">
+            <span class="sku-badge num-latin">Std: ${c.codeStd}</span>
+            <span class="sku-badge sku-fr num-latin">FR: ${c.codeFr}</span>
+          </div>
           <small>${rec}</small>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;padding-top:8px;border-top:1px solid var(--border-steel);">
-            <span style="font-size:0.72rem;font-weight:700;color:var(--brand-blue-dark);">340+ GSM</span>
-            <a href="order.html?color=${encodeURIComponent(c.id)}" class="btn btn-primary btn-sm" style="padding:6px 10px;font-size:0.74rem;" onclick="event.stopPropagation();">${btnTxt}</a>
+          <div style="display:flex;align-items:center;justify-content:flex-end;margin-top:auto;padding-top:8px;border-top:1px solid var(--border-steel);">
+            <a href="order.html?color=${encodeURIComponent(c.id)}" class="btn btn-primary btn-sm" style="padding:6px 12px;font-size:0.75rem;" onclick="event.stopPropagation();">${btnTxt}</a>
           </div>
         </div>
       </article>`;
@@ -358,8 +405,8 @@
     document.querySelectorAll('[data-calc-color-select]').forEach((sel) => {
       sel.innerHTML = DATA.colors
         .map((c) => {
-          const title = lang === 'ar' ? `${c.nameAr} (${c.nameEn})` : `${c.nameEn} (${c.nameAr})`;
-          return `<option value="${c.id}">${title} — UV ${c.uv}</option>`;
+          const title = lang === 'ar' ? `${c.nameAr} — ${c.nameEn}` : `${c.nameEn} (${c.nameAr})`;
+          return `<option value="${c.id}">${title} — Std ${c.codeStd} / FR ${c.codeFr}</option>`;
         })
         .join('');
       sel.value = selectedId;
@@ -437,6 +484,14 @@
       });
     });
 
+    document.querySelectorAll('[data-fabric-grade]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const grade = btn.getAttribute('data-fabric-grade') === 'fr' ? 'fr' : 'std';
+        saveState({ grade });
+        updateGradeDisplays(grade);
+      });
+    });
+
     forms.forEach((form) => {
       const state = loadState();
       const nameInput = form.querySelector('[data-field="name"]');
@@ -504,7 +559,6 @@
         dimWidth.addEventListener('input', calcDim);
       }
 
-      // All form fields are 100% optional — send whatever was filled via WhatsApp
       form.addEventListener('submit', (e) => {
         e.preventDefault();
         const lang = getLang();
@@ -516,20 +570,25 @@
         const activeState = loadState();
         const chosenColor = getColorById(colorSelect ? colorSelect.value : activeState.colorId);
         const supplyLabel = activeState.supplyType === 'rolls' ? dict.supplyRolls : dict.supplyCut;
+        const isFr = activeState.grade === 'fr';
+        const gradeLabel = isFr ? dict.gradeFrBtn : dict.gradeStdBtn;
+        const activeSku = isFr ? chosenColor.codeFr : chosenColor.codeStd;
 
         let lines;
         if (lang === 'ar') {
-          lines = ['السلام عليكم، تواصل مع مصنع coolaroo kemet egypt لخامة الـ HDPE:'];
+          lines = ['السلام عليكم، طلب عرض سعر / خامة من Coolaroo Kemet Egypt:'];
+          lines.push(`• الفئة: ${gradeLabel}`);
           lines.push(`• نظام التوريد: ${supplyLabel}`);
-          lines.push(`• اللون المختار: ${chosenColor.nameAr} (${chosenColor.nameEn})`);
+          lines.push(`• اللون المختار: ${chosenColor.nameAr} (${chosenColor.nameEn}) — كود: ${activeSku}`);
           if (nameVal) lines.push(`• الاسم: ${nameVal}`);
           if (locVal) lines.push(`• الموقع: ${locVal}`);
           if (areaVal > 0) lines.push(`• المساحة المطلوبة: ${formatNumber(areaVal)} م²`);
           if (notesVal) lines.push(`• ملاحظات: ${notesVal}`);
         } else {
-          lines = ['Hello coolaroo kemet egypt, I would like to connect regarding HDPE Shade Cloth:'];
+          lines = ['Hello Coolaroo Kemet Egypt, I would like to request HDPE Shade Cloth:'];
+          lines.push(`• Grade: ${gradeLabel}`);
           lines.push(`• Supply Format: ${supplyLabel}`);
-          lines.push(`• Selected Color: ${chosenColor.nameEn} (${chosenColor.nameAr})`);
+          lines.push(`• Selected Color: ${chosenColor.nameEn} (${chosenColor.nameAr}) — SKU: ${activeSku}`);
           if (nameVal) lines.push(`• Name: ${nameVal}`);
           if (locVal) lines.push(`• Location: ${locVal}`);
           if (areaVal > 0) lines.push(`• Area: ${formatNumber(areaVal)} m²`);
@@ -566,6 +625,7 @@
     initNavigation();
     initHeroGallery();
     initGalleryFilters();
+    initDatasheetTabs();
     initInquiryForms();
     initFaq();
     applyLanguage(lang);
